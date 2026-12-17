@@ -1,0 +1,7 @@
+{
+  "name": "EdibleBingBong",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Hold secondary use while holding Bing Bong to eat him.",
+  "dependencies": ["BepInEx-BepInExPack_PEAK-5.4.75301"]
+}
