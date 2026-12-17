@@ -9,7 +9,7 @@ using Zorro.Core;
 
 namespace EdibleBingBong
 {
-    [BepInPlugin(Guid, "Edible Bing Bong", "1.0.0")]
+    [BepInPlugin(Guid, "Edible Bing Bong", "1.1.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "japerry.peak.ediblebingbong";
@@ -18,6 +18,9 @@ namespace EdibleBingBong
         internal static ConfigEntry<float> HungerRestored;
         internal static ConfigEntry<float> EatTime;
         internal static ConfigEntry<string> Prompt;
+        internal static ConfigEntry<bool> Haunt;
+        internal static ConfigEntry<float> HauntInterval;
+        internal static ConfigEntry<bool> GhostTranslucent;
 
         private void Awake()
         {
@@ -28,6 +31,12 @@ namespace EdibleBingBong
                 "Seconds the secondary-use button has to be held to eat Bing Bong.");
             Prompt = Config.Bind("General", "Prompt", "eat",
                 "Text of the secondary-use prompt shown while holding Bing Bong.");
+            Haunt = Config.Bind("Ghost", "Haunt", true,
+                "After being eaten, Bing Bong's ghost follows whoever ate him.");
+            HauntInterval = Config.Bind("Ghost", "HauntInterval", 30f,
+                "Seconds between the ghost's voice lines.");
+            GhostTranslucent = Config.Bind("Ghost", "GhostTranslucent", true,
+                "Draw the ghost see-through. Turn off to use Bing Bong's normal materials if the ghost looks wrong.");
 
             new Harmony(Guid).PatchAll(typeof(Patches));
         }
@@ -181,6 +190,17 @@ namespace EdibleBingBong
             }
             holder.refs.afflictions.SubtractStatus(
                 CharacterAfflictions.STATUSTYPE.Hunger, Mathf.Max(0f, Plugin.HungerRestored.Value));
+            if (Plugin.Haunt.Value)
+            {
+                try
+                {
+                    BingBongGhost.Spawn(item, holder);
+                }
+                catch (Exception e)
+                {
+                    Plugin.Log.LogError("Bing Bong's ghost failed to rise: " + e);
+                }
+            }
             // Vanilla consume path: removes him from the slot and hides him for everyone.
             item.StartCoroutine(item.ConsumeDelayed());
             Plugin.Log.LogInfo("Bing Bong has been eaten.");
